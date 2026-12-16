@@ -6,8 +6,11 @@ import { ProveedorSesion } from "../context/SesionContext";
 import Administracion from "../pages/Administracion";
 import Agenda from "../pages/Agenda";
 import FichaClinica from "../pages/FichaClinica";
+import Inicio from "../pages/Inicio";
 import MiProgreso from "../pages/MiProgreso";
 import MisCitas from "../pages/MisCitas";
+import Productos from "../pages/Productos";
+import { productosIniciales } from "../data/productos";
 import { PERFILES, dejarSesionAbierta, simularApi } from "../test/apiFalsa";
 
 // Respuestas con la misma forma que entregan los microservicios.
@@ -189,6 +192,49 @@ describe("Panel de administración", () => {
     await user.click(await screen.findByRole("button", { name: "Estadísticas" }));
     expect(await screen.findByText("8")).toBeInTheDocument();
     expect(screen.getByText("12.5 %")).toBeInTheDocument();
+  });
+});
+
+// Dejo fija la estructura HTML5 que exige la rúbrica, porque es la clase de detalle que se
+// rompe sin que nadie lo note: basta cambiar un <main> por un <div> para que la portada siga
+// viéndose igual y pierda la etiqueta. Consulto el DOM con querySelector y no con roles, ya que
+// lo que quiero comprobar es la etiqueta misma y no el rol que expone.
+describe("Estructura semántica HTML5 de las vistas públicas", () => {
+  it("la portada tiene main, header, section y article, y muestra imágenes con alt", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Inicio />
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector("main")).not.toBeNull();
+    expect(container.querySelector("header")).not.toBeNull();
+    expect(container.querySelector("section")).not.toBeNull();
+    // Una tarjeta de servicio por cada elemento de la lista, cada una como contenido autónomo.
+    expect(container.querySelectorAll("article").length).toBe(3);
+
+    // Pido las imágenes por su texto alternativo: si alguna quedara sin alt, getAllByRole no la
+    // encontraría con nombre y esta comprobación fallaría, que es justo lo que quiero vigilar.
+    const imagenes = screen.getAllByRole("img");
+    expect(imagenes.length).toBe(3);
+    imagenes.forEach((imagen) => {
+      expect(imagen.getAttribute("alt")).toBeTruthy();
+      expect(imagen.getAttribute("src")).toBeTruthy();
+    });
+  });
+
+  it("el catálogo tiene main, header, section y una tarjeta article con imagen por servicio", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Productos productos={productosIniciales} onAgregar={() => {}} />
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector("main")).not.toBeNull();
+    expect(container.querySelector("header")).not.toBeNull();
+    expect(container.querySelector("section")).not.toBeNull();
+    expect(container.querySelectorAll("article").length).toBe(productosIniciales.length);
+    expect(screen.getAllByRole("img").length).toBe(productosIniciales.length);
   });
 });
 
