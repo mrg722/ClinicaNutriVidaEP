@@ -17,7 +17,9 @@ export default function Servicios() {
             Con md={6} y lg={4} muestro dos tarjetas por fila en tablet y tres en escritorio. */}
         {serviciosPrincipales.map((servicio) => (
           <Col key={servicio.titulo} md={6} lg={4}>
-            <Card className="nv-card h-100">
+            {/* Misma decisión que en la portada y el catálogo: cada tarjeta de servicio es
+                contenido independiente, así que se renderiza como article. */}
+            <Card as="article" className="nv-card h-100">
               <Card.Body className="p-4">
                 <Card.Title as="h2" className="h5">{servicio.titulo}</Card.Title>
                 <Card.Text>{servicio.descripcion}</Card.Text>

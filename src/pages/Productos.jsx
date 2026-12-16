@@ -84,7 +84,11 @@ export default function Productos({
       {cargando ? (
         <CargaEsqueleto filas={3} etiqueta="Cargando el catálogo…" />
       ) : (
-        <>
+        // Agrupo el recuento y la grilla en un section con nombre accesible: el listado de
+        // resultados es una parte temática propia de la página, distinta del encabezado y de los
+        // filtros, y así el lector de pantalla puede saltar directo a él. No le pongo clases, de
+        // modo que la etiqueta no cambia nada de lo que se ve.
+        <section aria-label="Resultados del catálogo">
           <p aria-live="polite" className="text-secondary">
             {visibles.length} {visibles.length === 1 ? "resultado" : "resultados"}
           </p>
@@ -102,7 +106,7 @@ export default function Productos({
               ))}
             </Row>
           )}
-        </>
+        </section>
       )}
     </Container>
   );

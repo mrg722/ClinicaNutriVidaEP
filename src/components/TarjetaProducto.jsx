@@ -9,7 +9,10 @@ export default function TarjetaProducto({ producto, onAgregar }) {
   return (
     // h-100 hace que todas las tarjetas de una fila queden del mismo alto aunque las
     // descripciones tengan largos distintos.
-    <Card className="nv-card h-100">
+    // Uso as="article" porque cada tarjeta es contenido autónomo: nombre, descripción, precio y
+    // acciones de un servicio se entienden solos aunque se saquen del listado. La propiedad as
+    // solo cambia la etiqueta que se renderiza, así que las clases y los estilos no se mueven.
+    <Card as="article" className="nv-card h-100">
       {/* Muestro la imagen solo si el producto trae una: si pintara un src vacío, el navegador
           dibujaría el ícono de imagen rota. */}
       {producto.imagen ? (
